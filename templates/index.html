@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Text-to-JSON Converter</title>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <!-- MathJax -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dark-mode">
+    <div class="glass-container">
+        <!-- Hero Section -->
+        <header class="hero">
+            <h1>Advanced <span class="gradient-text">Converter</span></h1>
+            <p class="subtitle">Extract text, math, and images with AI power.</p>
+
+            <div class="setup-grid">
+                <div class="setup-card">
+                    <div class="card-header">
+                        <h3>Ollama Setup</h3>
+                        <span id="ollama-status" class="status-badge status-unknown">Checking...</span>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="ollama-path" placeholder="Click Search System -->">
+                        <button id="btn-search-ollama" class="btn-secondary">Search System</button>
+                    </div>
+                    <div class="setup-actions">
+                        <button id="btn-start-ollama" class="btn-primary" disabled>Start Service</button>
+                        <button id="btn-pull-model" class="btn-primary hidden">Pull Qwen 0.5b</button>
+                    </div>
+                    <div id="install-progress-container" class="hidden">
+                        <div class="progress-bar-bg">
+                            <div id="install-progress-bar" class="progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                        <p id="install-status-text">Pulling model...</p>
+                    </div>
+                </div>
+                <div class="setup-card">
+                    <h3>Workspace</h3>
+                    <div class="input-group">
+                        <input type="text" id="workspace-path" placeholder="C:\Users\...\Project">
+                        <button id="btn-set-workspace" class="btn-secondary">Set Root</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace-grid">
+            <!-- Left: PDF Viewer -->
+            <section class="panel pdf-panel">
+                <div class="panel-header">
+                    <h2>PDF Reference</h2>
+                    <input type="file" id="pdf-upload" accept="application/pdf" style="display:none">
+                    <button onclick="document.getElementById('pdf-upload').click()" class="btn-icon">📁 Open
+                        PDF</button>
+                </div>
+                <div class="pdf-container" id="pdf-viewer-container">
+                    <canvas id="pdf-canvas"></canvas>
+                    <div id="pdf-overlay" class="pdf-overlay"></div>
+                </div>
+                <div class="pdf-controls">
+                    <button id="pdf-prev">Prev</button>
+                    <span id="page-info">Page 1 of 1</span>
+                    <button id="pdf-next">Next</button>
+                </div>
+            </section>
+
+            <!-- Right: Editor -->
+            <section class="panel editor-panel">
+                <div class="panel-header">
+                    <h2>Content Editor</h2>
+                    <div class="mode-toggle">
+                        <button id="btn-edit-mode" class="active">Editor</button>
+                        <button id="btn-preview-mode">Preview</button>
+                    </div>
+                </div>
+
+                <div id="editor-view" class="view">
+                    <textarea id="text-input" placeholder="Paste text here or click blocks in PDF..."></textarea>
+
+                    <div class="image-section">
+                        <h3>Images</h3>
+                        <div class="upload-area" id="drop-zone">
+                            <p>Drag images or click to upload</p>
+                            <input type="file" id="img-upload" accept="image/*" multiple style="display:none">
+                            <input type="text" id="img-custom-name" placeholder="Custom name (optional)">
+                            <button onclick="document.getElementById('img-upload').click()" class="btn-sm">Select
+                                Image</button>
+                        </div>
+                        <ul id="image-list"></ul>
+                    </div>
+
+                    <div class="action-bar">
+                        <button id="btn-convert-normal" class="btn-secondary">Normal JSON</button>
+                        <button id="btn-convert-ai" class="btn-primary">AI Convert (MathJax)</button>
+                    </div>
+                </div>
+
+                <div id="preview-view" class="view hidden">
+                    <div id="rendered-content" class="rendered-content">
+                        <!-- Rendered HTML goes here -->
+                    </div>
+                </div>
+
+                <div class="output-footer">
+                    <div class="json-header">
+                        <h3>JSON Output</h3>
+                        <div class="json-actions">
+                            <button id="btn-copy-json" class="btn-outline">Copy</button>
+                            <button id="btn-download-json" class="btn-outline">Download</button>
+                        </div>
+                    </div>
+                    <pre id="json-output">{}</pre>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
